@@ -42,6 +42,14 @@ def main() -> int:
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(text + "\n")
+    # Read back and verify: the entry must be byte-identical to what we
+    # intended, so a silent write failure can never ship a wrong line.
+    with open(path, "r", encoding="utf-8", newline="\n") as fh:
+        written = fh.read()
+    if written != text + "\n":
+        print("verification failed: written bytes differ", file=sys.stderr)
+        return 1
+    print("wrote %d characters to %s" % (len(text), path))
     return 0
 
 
